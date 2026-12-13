@@ -1,5 +1,8 @@
 # 🚀 Automated API ETL Pipeline with PostgreSQL | Python Data Engineering Project
 
+[![CI](https://github.com/sohamdeokar101-coder/automated-api-etl-pipeline/actions/workflows/ci.yml/badge.svg)](https://github.com/sohamdeokar101-coder/automated-api-etl-pipeline/actions/workflows/ci.yml) ![Python](https://img.shields.io/badge/python-3.10%2B-blue) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white"/>
   <img src="https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white"/>
@@ -509,3 +512,21 @@ Master's Student — Web & Data Science, Germany
 Interested in **Data Engineering • Data Analytics • Machine Learning • AI Systems**
 
 If you found this project useful, consider giving it a ⭐ on GitHub.
+
+---
+
+## 🧪 Development
+
+```bash
+cp .env.example .env   # then fill in your local settings (never commit .env)
+pip install ruff pytest
+ruff check .      # lint
+ruff format .     # auto-format
+pytest            # run the test suite
+```
+
+Every push and pull request runs the same checks in GitHub Actions (`.github/workflows/ci.yml`).
+
+## 📄 License
+
+Released under the [MIT License](LICENSE).

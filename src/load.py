@@ -1,8 +1,10 @@
-import os
 import logging
+import os
+
 import pandas as pd
-from sqlalchemy import create_engine
 from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.engine import URL
 
 # Load database credentials from .env file
 load_dotenv()
@@ -23,13 +25,21 @@ def get_db_engine():
     db_port = os.getenv("DB_PORT", "5432")
     db_name = os.getenv("DB_NAME", "crypto_analytics")
 
-    database_url = f"postgresql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
-    return create_engine(database_url)
+    # URL.create escapes special characters in the password (unlike an f-string).
+    database_url = URL.create(
+        drivername="postgresql+psycopg2",
+        username=db_user,
+        password=db_password,
+        host=db_host,
+        port=int(db_port),
+        database=db_name,
+    )
+    return create_engine(database_url, pool_pre_ping=True)
 
 
 def load_data_to_postgres(df: pd.DataFrame, table_name: str = "crypto_market_data") -> bool:
     """Loads a Pandas DataFrame into a PostgreSQL table.
-    
+
     Appends new historical records to preserve time-series data.
     """
     if df.empty:
@@ -39,15 +49,10 @@ def load_data_to_postgres(df: pd.DataFrame, table_name: str = "crypto_market_dat
     try:
         engine = get_db_engine()
         logger.info(f"Connecting to PostgreSQL database to load {len(df)} records...")
-        
+
         # Write records into PostgreSQL table (appends rows for time-series monitoring)
-        df.to_sql(
-            name=table_name,
-            con=engine,
-            if_exists="append",
-            index=False
-        )
-        
+        df.to_sql(name=table_name, con=engine, if_exists="append", index=False)
+
         logger.info(f"Successfully inserted {len(df)} rows into PostgreSQL table '{table_name}'.")
         return True
 

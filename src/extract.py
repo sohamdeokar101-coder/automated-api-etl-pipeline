@@ -1,6 +1,7 @@
 import logging
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 import requests
 
 # Set up logging for tracking execution flow
@@ -20,7 +21,7 @@ def fetch_crypto_market_data(
     per_page: int = 25,
     max_retries: int = 3,
     backoff_factor: int = 2,
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Extracts top market capitalization cryptocurrency data from CoinGecko API.
 
     Features exponential backoff retry logic to handle rate limits gracefully.
@@ -37,9 +38,7 @@ def fetch_crypto_market_data(
 
     for attempt in range(1, max_retries + 1):
         try:
-            logger.info(
-                f"Fetching data from CoinGecko API (Attempt {attempt}/{max_retries})..."
-            )
+            logger.info(f"Fetching data from CoinGecko API (Attempt {attempt}/{max_retries})...")
             response = requests.get(
                 COINGECKO_MARKETS_URL,
                 params=params,
@@ -55,19 +54,13 @@ def fetch_crypto_market_data(
             return data
 
         except requests.exceptions.HTTPError as http_err:
-            status_code = (
-                response.status_code if "response" in locals() else None
-            )
-            logger.warning(
-                f"HTTP error occurred: {http_err} (Status Code: {status_code})"
-            )
+            status_code = response.status_code if "response" in locals() else None
+            logger.warning(f"HTTP error occurred: {http_err} (Status Code: {status_code})")
 
             # If hit by Rate Limit (HTTP 429), wait before retrying
             if status_code == 429:
                 sleep_time = backoff_factor**attempt
-                logger.warning(
-                    f"Rate limit reached. Retrying in {sleep_time} seconds..."
-                )
+                logger.warning(f"Rate limit reached. Retrying in {sleep_time} seconds...")
                 time.sleep(sleep_time)
             else:
                 if attempt == max_retries:
